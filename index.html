@@ -73,6 +73,7 @@ dialog .hint{margin:8px 0 0;font-size:15px}
   <input type="file" id="dir" webkitdirectory multiple hidden>
   <h4>Sleeptimer (Minuten)</h4>
   <div class="row" id="timer"></div>
+  <button class="big alt" id="old" hidden></button>
   <div class="foot"><button id="clear">Playlist leeren</button><button id="close">Schließen</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
@@ -82,15 +83,13 @@ dialog .hint{margin:8px 0 0;font-size:15px}
 /* ---------- Playlists: ab = Stunde, ab der sie ganz oben steht. Die id nie ändern, daran hängen die Songs. ---------- */
 const LISTS=[
  {id:'morning-coffee',ab:5,name:'Morning Coffee',bg:'#f8dcb8',ink:'#4a2a2a',low:'#fff1dc'},
- {id:'heal',ab:10,name:'Heal',bg:'#14555f',ink:'#fdf3df'},
- {id:'lazy-afternoon',ab:13,name:'Lazy Afternoon',bg:'#2f6f73',ink:'#fff6dc'},
- {id:'rainy-days',ab:16,name:'Rainy Days',bg:'#33475f',ink:'#eaf2f7'},
+ {id:'early-summer',ab:11,name:'Early Summer',bg:'#2c6a3f',ink:'#fffdf0'},
+ {id:'rainy-days',ab:15,name:'Rainy Days',bg:'#33475f',ink:'#eaf2f7'},
  {id:'winter-woods',ab:18,name:'Winter Woods',bg:'#22335c',ink:'#f1f6ff'},
- {id:'dreamy-haze',ab:20,name:'Dreamy Haze',bg:'#6b4a8c',ink:'#fff0f6'},
- {id:'late-night-vibe',ab:22,name:'Late Night Vibe',bg:'#12142e',ink:'#fbeccb'},
- {id:'midnight-drive',ab:0,name:'Midnight Drive',bg:'#2a1440',ink:'#ffe3ec'}
+ {id:'heal',ab:20,name:'Heal',bg:'#14555f',ink:'#fdf3df'},
+ {id:'late-night-vibe',ab:22,name:'Late Night Vibe',bg:'#12142e',ink:'#fbeccb'}
 ];
-const SEED={'morning-coffee':77,'lazy-afternoon':108,'rainy-days':139,'dreamy-haze':170,'heal':201,'winter-woods':232,'midnight-drive':263,'late-night-vibe':294};
+const SEED={'morning-coffee':77,'early-summer':108,'rainy-days':139,'heal':201,'winter-woods':232,'late-night-vibe':294};
 /* Wie lange ist der Start der Playlist her? Die jüngste kommt zuerst, danach geht es im Tageslauf weiter. */
 const byTime=()=>{const h=new Date().getHours(),age=l=>(h-l.ab+24)%24,f=[...LISTS].sort((a,b)=>age(a)-age(b))[0];LISTS.sort((a,b)=>(a.ab-f.ab+24)%24-(b.ab-f.ab+24)%24)};
 byTime();
@@ -138,18 +137,26 @@ const SCENE={
     box(g,x+25,y-20,6,3,'#fff4e2');box(g,x+29,y-18,3,9,'#fff4e2');box(g,x+25,y-10,6,3,'#ecd0b4');box(g,x+2,y-24,21,3,'#4a2a2a');
   },
   t(g,w,h,t){const y=h*.625-27;for(let k=0;k<3;k++)for(let i=0;i<20;i++){const a=(i+t*7)%20;g.globalAlpha=.85*(1-a/20);box(g,w/2-6+k*6+Math.sin(a*.42+k*2+t)*2.2,y-a,2,1,'#fffaf0')}g.globalAlpha=1}},
-'lazy-afternoon':{
+'early-summer':{
   d(g,w,h,r){
-    sky(g,w,0,h*.62,['#2d7f8c','#58a39a','#a8c79a','#f6d98c']);
-    disc(g,w*.2,h*.5,13,'#fff3c4');
-    ridge(g,w,h,h*.56,10,'#7aa583',r);ridge(g,w,h,h*.62,9,'#4f8a6d',r);ridge(g,w,h,h*.68,7,'#2f6f5c',r);
-    const x=w*.84,y=h*.655;box(g,x-2,y-40,5,42,'#4a3a35');
-    for(const[a,b,k]of[[-13,-42,12],[0,-52,16],[14,-43,12],[2,-38,13]])disc(g,x+a,y+b,k,'#24594d');
-    for(const[a,b,k]of[[-15,-46,7],[-3,-58,9],[9,-48,6]])disc(g,x+a,y+b,k,'#3d8064');
-    for(let i=0;i<w*1.6;i++){const b=h*.71+r()*h*.29;box(g,r()*w,b,1,2+r()*3,r()<.8?'#24594d':'#f2c35c')}
+    sky(g,w,0,h*.6,['#1f5fa8','#2c76bb','#3f8fca','#9fd6df','#f6f0c6']);
+    ridge(g,w,h,h*.54,11,'#8fc3a4',r,1.2);ridge(g,w,h,h*.58,7,'#63ab7a',r);
+    sky(g,w,h*.59,h*.645,['#cdeee6','#6fbfd0'],6);
+    for(let i=0;i<16;i++)box(g,r()*w,h*.6+r()*h*.035,5+r()*12,1,'#f4fbef');
+    ridge(g,w,h,h*.645,4,'#3f8f55',r,.9);
+    /* Kirschbaum in Blüte */
+    const x=w*.17|0,y=h*.67;for(let i=0;i<38;i++)box(g,x-2+Math.sin(i*.12)*2,y-i,5-i*.05,1,'#5d4038');
+    for(const[a,b]of[[-1,-26],[1,-30]])for(let i=0;i<10;i++)box(g,x+a*i*1.1,y+b-i*.7,2,1,'#5d4038');
+    for(const[a,b,k]of[[-14,-40,11],[0,-52,15],[15,-42,12],[3,-38,12]])disc(g,x+a,y+b,k,'#e58fa6');
+    for(const[a,b,k]of[[-16,-43,7],[-3,-57,9],[13,-46,7],[3,-43,6]])disc(g,x+a,y+b,k,'#f9c3cd');
+    for(let i=0;i<26;i++)box(g,x-22+r()*44,y-64+r()*34,1,1,'#fff3f2');
+    for(let i=0;i<w*2.6;i++){const b=h*.68+r()*h*.32,f=(b/h-.68)/.32;box(g,r()*w,b,1,2+f*6,r()<.5?'#2c6a3f':'#57a862')}
+    for(let i=0;i<w*.42;i++){const b=h*.69+r()*h*.3,f=(b/h-.69)/.3,k=1+f*2|0,a=r()*w,c=['#e8483f','#e8483f','#fffdf0','#ffd34d'][r()*4|0];
+      if(Math.abs(a-w/2)<30&&b>h*.77&&b<h*.9)continue;box(g,a+k/2,b,1,4+f*6,'#2c6a3f');box(g,a-k/2,b-k/2,k*2,k,c);box(g,a,b-k,k,k*2,c);if(k>1)box(g,a,b-k/2,k-1,k-1,c==='#fffdf0'?'#ffd34d':'#7a2430')}
   },
-  t(g,w,h,t){for(let i=0;i<3;i++){const s=[9,6,12][i],L=w+s*6;cloud(g,(i*L/3+t*(1+i*.6))%L-s*3,h*[.1,.45,.15][i],s,'#f3ead0')}
-    for(let i=0;i<3;i++){const x=(w*.3+i*9+t*3)%(w+20)-10,y=h*.42+i*4,f=Math.sin(t*5+i)>0?-1:1;box(g,x-2,y+f,2,1,'#2b4a4c');box(g,x,y,1,1,'#2b4a4c');box(g,x+1,y+f,2,1,'#2b4a4c')}}},
+  t(g,w,h,t){for(let i=0;i<3;i++){const s=[10,6,8][i],L=w+s*6;cloud(g,(i*L/3+20+t*(1.2+i*.5))%L-s*3,h*[.1,.44,.17][i],s,'#fffdf0')}
+    for(let i=0;i<12;i++){const a=(t*.06+i*.083)%1;box(g,(w*.15+a*w*.95+Math.sin(t*.9+i*2)*6)%w,h*.52+a*h*.4+Math.sin(t*1.4+i)*3,i%3?1:2,1,'#f9c3cd')}
+    for(let i=0;i<3;i++){const x=w*(.3+i*.22)+Math.sin(t*.5+i*2.4)*w*.16,y=h*(.69+i*.025)+Math.sin(t*1.7+i*3)*7,o=Math.sin(t*11+i)>0?3:1,c=['#ffe27a','#fffdf0','#ffb36b'][i];box(g,x-o,y-2,o,3,c);box(g,x+1,y-2,o,3,c);box(g,x,y-2,1,4,'#3a2a2a')}}},
 'rainy-days':{
   d(g,w,h,r){
     sky(g,w,0,h*.7,['#2c3d55','#46607a','#7f98a6']);
@@ -160,13 +167,6 @@ const SCENE={
   },
   t(g,w,h,t){for(let i=0;i<w*.7;i++){const v=150+i*37%80,x=i*61.7%w,y=(i*83.3+t*v)%(h*1.05);box(g,x-y*.05,y,1,4+i%4,i%3?'#8fa9ba':'#c4d6df')}
     for(let i=0;i<9;i++){const a=(t*1.4+i*.37)%1,x=(i*47+Math.floor(t*1.4+i*.37)*31)%w,y=h*(.72+i*29%25/100);box(g,x-a*5,y,a*10,1,'#8fa9ba')}}},
-'dreamy-haze':{
-  d(g,w,h,r){
-    sky(g,w,0,h,['#4b3a86','#8a5aa6','#d583b0','#f7b3b4','#c987b8']);
-    for(let i=0;i<46;i++)box(g,r()*w,r()*h*.4,1,1,'#f5dcf5');
-    disc(g,w*.5,h*.53,27,'#ffe3d6');disc(g,w*.5-8,h*.53-6,5,'#f8cbc8');disc(g,w*.5+9,h*.53+3,4,'#f8cbc8');disc(g,w*.5+3,h*.53-14,3,'#f8cbc8');
-  },
-  t(g,w,h,t){[[.6,13,'#e9a3c4',2.2],[.68,18,'#c67db4',3.2],[.8,24,'#9a62a8',4.4],[.94,32,'#6b4a8c',6]].forEach(([y,s,c,v],k)=>{const n=Math.ceil(w/(s*2.6))+2,L=n*s*2.6;for(let i=0;i<n;i++)cloud(g,(i*s*2.6+t*v+k*17)%L-s*2,h*y+Math.sin(i*2.1+k)*4,s,c);box(g,0,h*y+s*.4,w,h,c)})}},
 'heal':{
   d(g,w,h,r){
     sky(g,w,0,h*.55,['#0f5763','#2f8a88','#8cc3a6','#ffd9a0']);
@@ -191,16 +191,6 @@ const SCENE={
   },
   t(g,w,h,t){const x=w/2+9,y=h*.66-36;for(let i=0;i<9;i++){const a=(i+t*1.6)%9;g.globalAlpha=.7*(1-a/9);disc(g,x+a*1.3+Math.sin(a+t),y-a*3,1+(a/3|0),'#e6ebf7')}g.globalAlpha=1;
     for(let i=0;i<w*.6;i++){const v=9+i*7%13,k=i%5?1:2;box(g,(i*71.3+Math.sin(t*.6+i)*7+w)%w,(i*47.9+t*v)%h,k,k,'#f4f8ff')}}},
-'midnight-drive':{
-  d(g,w,h,r){
-    sky(g,w,0,h*.56,['#170b2c','#3a1a58','#8a2f6c','#f0705f']);
-    for(let i=0;i<50;i++)box(g,r()*w,r()*h*.38,1,1,'#f3d3ee');
-    ridge(g,w,h,h*.53,13,'#4a1d55',r,1.6);city(g,w,h*.57,h*.55,9,'#2a1240',['#ffb36b','#ff7f8e'],r,.35);
-    box(g,0,h*.56,w,h*.44,'#1c0e2e');
-    for(let y=h*.56|0;y<h;y++){const p=(y-h*.56)/(h*.44),k=3+p*w*.62;box(g,w/2-k,y,k*2,1,'#2d1b42');const e=1+p*3;box(g,w/2-k*.93,y,e,1,'#e8b7c8');box(g,w/2+k*.93-e,y,e,1,'#e8b7c8')}
-  },
-  t(g,w,h,t){const y0=h*.56,H=h*.44;for(let y=1;y<H;y++){const p=y/H;if((5/p*.35+t*3.2)%2<1)box(g,w/2-p*2.6,y0+y,1+p*5,1,'#ffd9a0')}
-    for(let i=0;i<7;i++){const z=1-((t*.42+i/7)%1),p=.03/(z+.03),s=p*70;if(p<1.05)for(const d of[-1,1]){const x=w/2+d*(5+p*w*.75),y=y0+p*H;box(g,x,y-s,1+p*3,s,'#120820');box(g,x-d*p*7,y-s,1+p*9,1+p*3,'#ffb36b')}}}},
 'late-night-vibe':{
   d(g,w,h,r){
     sky(g,w,0,h*.7,['#090b20','#151a3e','#2c2f63','#57457d']);
@@ -315,7 +305,7 @@ document.addEventListener('visibilitychange',()=>{
 
 /* ---------- Songs verwalten ---------- */
 let sel=LISTS[0],sure=false,busy=false;
-const count=()=>{const n=of(sel.id).length;$('scount').textContent=n?(n===1?'1 Song':n+' Songs')+' auf diesem Gerät':'Noch leer. Dateien am besten als „Künstler - Titel.mp3“ benennen.';$('clear').hidden=!n;$('clear').textContent='Playlist leeren';sure=false};
+const count=()=>{const n=of(sel.id).length;$('scount').textContent=n?(n===1?'1 Song':n+' Songs')+' auf diesem Gerät':'Noch leer. Dateien am besten als „Künstler - Titel.mp3“ benennen.';$('clear').hidden=!n;$('clear').textContent='Playlist leeren';sure=false;const o=orphans().length;$('old').hidden=!o;$('old').textContent=`${o} ${o===1?'Song':'Songs'} aus alten Playlists löschen`};
 const openSheet=i=>{if(!busy){sel=LISTS[i];$('sname').textContent=sel.name;count()}drawTimer();$('sheet').showModal()};
 $('more').onclick=()=>openSheet(cur);
 $('close').onclick=()=>$('sheet').close();
@@ -350,10 +340,13 @@ const take=async(inp,isDir)=>{
   busy=false;count();
   toast([ok&&`${ok} importiert`,dup&&`${dup} schon vorhanden`,bad&&`${bad} nicht lesbar`,lost&&`${lost} ohne passenden Playlist-Ordner`,full&&'Speicher voll'].filter(Boolean).join(', '));
 };
+const orphans=()=>songs.filter(s=>!LISTS.some(l=>l.id===s.pl));
+const drop=async ids=>{const d=await dbp,t=d.transaction(['info','data'],'readwrite'),f=done(t);for(const i of ids){t.objectStore('info').delete(i);t.objectStore('data').delete(i)}await f;songs=songs.filter(s=>!ids.includes(s.id))};
+$('old').onclick=async()=>{if(busy)return;try{await drop(orphans().map(s=>s.id));toast('Speicher freigegeben.')}catch{toast('Löschen hat nicht geklappt.')}count()};
 $('clear').onclick=async()=>{
   if(busy)return;if(!sure){sure=true;$('clear').textContent='Wirklich alle Songs entfernen?';return}
   const ids=of(sel.id).map(s=>s.id);if(act===sel.id)stop();
-  try{const d=await dbp,t=d.transaction(['info','data'],'readwrite'),f=done(t);for(const i of ids){t.objectStore('info').delete(i);t.objectStore('data').delete(i)}await f;songs=songs.filter(s=>!ids.includes(s.id))}catch{toast('Leeren hat nicht geklappt.')}
+  try{await drop(ids)}catch{toast('Leeren hat nicht geklappt.')}
   count();
 };
 }
