@@ -73,6 +73,7 @@ dialog .hint{margin:8px 0 0;font-size:15px}
   <input type="file" id="dir" webkitdirectory multiple hidden>
   <h4>Sleeptimer (Minuten)</h4>
   <div class="row" id="timer"></div>
+  <button class="big alt" id="motion"></button>
   <button class="big alt" id="old" hidden></button>
   <div class="foot"><button id="clear">Playlist leeren</button><button id="close">Schließen</button></div>
 </dialog>
@@ -225,12 +226,14 @@ const paint=(i,t)=>{
   const g=c.getContext('2d');g.drawImage(o,0,0);s.t(g,w,h,t);
 };
 let last=0;
-const loop=n=>{requestAnimationFrame(loop);if(n-last<62)return;last=n;const y=feed.scrollTop/(feed.clientHeight||1);for(const i of new Set([Math.floor(y),Math.ceil(y)]))if(panels[i])paint(i,n/1000)};
+/* Die Szenen sind immer animiert, außer man schaltet sie im Menü aus. */
+let moving=true;try{moving=localStorage.getItem('loffee-motion')!=='0'}catch{}
+const loop=n=>{requestAnimationFrame(loop);if(!moving||n-last<62)return;last=n;const y=feed.scrollTop/(feed.clientHeight||1);for(const i of new Set([Math.floor(y),Math.ceil(y)]))if(panels[i])paint(i,n/1000)};
 const paintAll=()=>panels.forEach((_,i)=>paint(i,3));
 let H=0;
 const sizeWatch=new ResizeObserver(()=>{if(H&&H!==feed.clientHeight)feed.scrollTop=cur*feed.clientHeight;H=feed.clientHeight;paintAll()});
 sizeWatch.observe(feed);
-if(!calm)requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 const tint=()=>{$('more').style.color=LISTS[cur].ink};
 feed.addEventListener('scroll',()=>{const i=Math.round(feed.scrollTop/(feed.clientHeight||1));if(i!==cur&&panels[i]){cur=i;tint()}},{passive:true});
 const go=i=>panels[i]?.scrollIntoView({behavior:calm?'auto':'smooth'});
@@ -307,6 +310,8 @@ document.addEventListener('visibilitychange',()=>{
 let sel=LISTS[0],sure=false,busy=false;
 const count=()=>{const n=of(sel.id).length;$('scount').textContent=n?(n===1?'1 Song':n+' Songs')+' auf diesem Gerät':'Noch leer. Dateien am besten als „Künstler - Titel.mp3“ benennen.';$('clear').hidden=!n;$('clear').textContent='Playlist leeren';sure=false;const o=orphans().length;$('old').hidden=!o;$('old').textContent=`${o} ${o===1?'Song':'Songs'} aus alten Playlists löschen`};
 const openSheet=i=>{if(!busy){sel=LISTS[i];$('sname').textContent=sel.name;count()}drawTimer();$('sheet').showModal()};
+const motion=()=>{$('motion').textContent='Animierte Bilder: '+(moving?'an':'aus')};motion();
+$('motion').onclick=()=>{moving=!moving;try{localStorage.setItem('loffee-motion',moving?'1':'0')}catch{}motion()};
 $('more').onclick=()=>openSheet(cur);
 $('close').onclick=()=>$('sheet').close();
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()});
